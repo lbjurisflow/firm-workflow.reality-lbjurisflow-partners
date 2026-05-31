@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Actually Happens Inside a PI Firm — LB JurisFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#B8860B;--gold-light:#DAA520;--gold-dim:rgba(184,134,11,.07);
+  --gold-border:rgba(184,134,11,.2);--dark:#0a0a0a;--text:#1a1a1a;
+  --muted:#6b7280;--light:#f8f8f6;--white:#ffffff;
+  --border:#e5e5e0;--red:#c0392b;--green:#16a34a;
+  --green-light:rgba(22,163,74,.08);--red-light:rgba(192,57,43,.07);
+  --amber:#b45309;--amber-light:rgba(217,119,6,.07);--blue:#1d4ed8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--text);font-family:'Inter',sans-serif;line-height:1.65;font-size:15px}
+
+/* TAB SYSTEM */
+.tab-bar{background:var(--dark);display:flex;align-items:center;gap:0;padding:0 3rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.tab-btn{font-size:12px;font-weight:500;letter-spacing:.06em;color:rgba(255,255,255,.35);padding:14px 22px;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:'Inter',sans-serif}
+.tab-btn:hover{color:rgba(255,255,255,.65)}
+.tab-btn.active{color:var(--gold-light);border-bottom-color:var(--gold-light)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* INTRO TAB — full dark brand screen */
+.intro-screen{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;position:relative;overflow:hidden}
+.intro-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%, rgba(184,134,11,.08) 0%, transparent 65%);pointer-events:none}
+.intro-overline{font-size:10px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(184,134,11,.6);margin-bottom:2rem}
+.intro-logo{font-family:'Cormorant Garamond',serif;font-size:62px;font-weight:500;color:var(--white);line-height:1.05;margin-bottom:.5rem}
+.intro-logo span{color:var(--gold-light)}
+.intro-division{font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:3rem}
+.intro-divider{width:48px;height:1px;background:rgba(184,134,11,.4);margin:0 auto 3rem}
+.intro-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;font-style:italic;color:rgba(255,255,255,.75);margin-bottom:1rem;max-width:560px;line-height:1.35}
+.intro-sub{font-size:14px;font-weight:300;color:rgba(255,255,255,.35);max-width:480px;line-height:1.8;margin-bottom:3.5rem}
+.intro-pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:3.5rem}
+.intro-pill{font-size:11px;font-weight:500;padding:5px 14px;border-radius:20px;border:1px solid rgba(184,134,11,.25);color:rgba(184,134,11,.7);background:rgba(184,134,11,.05)}
+.intro-footer{position:absolute;bottom:2rem;left:0;right:0;display:flex;justify-content:center;gap:2.5rem}
+.intro-footer-link{font-size:11px;color:rgba(255,255,255,.2);text-decoration:none;letter-spacing:.06em}
+.intro-footer-link:hover{color:var(--gold-light)}
+.intro-cta{font-size:12px;font-weight:500;color:rgba(255,255,255,.25);letter-spacing:.1em;text-transform:uppercase}
+
+.header-strip{background:var(--dark);padding:10px 3rem;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.06em}
+.hs-r{color:rgba(184,134,11,.7)}
+
+.nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 3rem;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--dark)}
+.nav-brand span{color:var(--gold-light)}
+.nav-tag{font-size:11px;font-weight:500;color:var(--muted)}
+.nav-contact{font-size:12px;color:var(--muted)}
+.nav-contact a{color:var(--gold-light);text-decoration:none;font-weight:500}
+
+.page{max-width:960px;margin:0 auto;padding:3rem 2rem 5rem}
+
+.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';flex:1;height:1px;background:var(--border);max-width:60px}
+.h1{font-family:'Cormorant Garamond',serif;font-size:50px;font-weight:500;line-height:1.1;color:var(--dark);margin-bottom:1rem}
+.h1 em{font-style:italic;color:var(--gold-light)}
+.lead{font-size:16px;color:var(--muted);line-height:1.8;max-width:680px;margin-bottom:1.75rem;font-weight:300}
+.gold-line{width:40px;height:2px;background:var(--gold-light);margin:.5rem 0 1.5rem}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
+.pill.gold{border-color:var(--gold-border);color:var(--gold-light);background:var(--gold-dim)}
+
+.sec{margin-bottom:3.5rem}
+.sec-label{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:1.75rem}
+
+/* CONTEXT BOX */
+.context-box{background:var(--gold-dim);border:1px solid var(--gold-border);border-left:3px solid var(--gold-light);border-radius:0 8px 8px 0;padding:1.25rem 1.5rem;margin-bottom:3rem}
+.context-label{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.6rem}
+.context-body{font-size:14px;color:var(--text);line-height:1.8}
+
+/* FIRM SNAPSHOT */
+.snapshot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:2rem}
+.snap-card{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:16px}
+.snap-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500;color:var(--gold-light);margin-bottom:3px}
+.snap-label{font-size:11px;color:var(--muted);line-height:1.45}
+
+/* ROLE CARDS — who is in this firm */
+.role-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:2rem}
+.role-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.role-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.role-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.role-avatar.atty{background:rgba(29,78,216,.08);color:var(--blue);border:1px solid rgba(29,78,216,.2)}
+.role-avatar.para{background:var(--amber-light);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
+.role-avatar.intake{background:var(--green-light);color:var(--green);border:1px solid rgba(22,163,74,.2)}
+.role-avatar.mgr{background:var(--gold-dim);color:var(--gold-light);border:1px solid var(--gold-border)}
+.role-name{font-size:13px;font-weight:600;color:var(--dark)}
+.role-title{font-size:11px;color:var(--muted)}
+.role-day{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.role-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px}
+.tag-red{background:var(--red-light);color:var(--red);border:1px solid rgba(192,57,43,.15)}
+.tag-amber{background:var(--amber-light);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
+.tag-blue{background:rgba(29,78,216,.07);color:var(--blue);border:1px solid rgba(29,78,216,.18)}
+
+/* DAY-IN-LIFE TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-node{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
+.tl-node:last-child{border-bottom:none}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:54px}
+.tl-time{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;margin-bottom:6px}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tl-dot.red{background:var(--red)}
+.tl-dot.amber{background:#d97706}
+.tl-dot.blue{background:var(--blue)}
+.tl-dot.green{background:var(--green)}
+.tl-dot.gray{background:#9ca3af}
+.tl-line{width:1px;flex:1;background:var(--border);margin-top:6px}
+.tl-right{flex:1;padding-top:2px}
+.tl-who{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tl-action{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:5px}
+.tl-detail{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:8px}
+.tl-friction{background:var(--red-light);border-left:2px solid var(--red);border-radius:0 5px 5px 0;padding:6px 10px;font-size:11px;color:var(--red);line-height:1.55}
+.tl-friction.amber{background:var(--amber-light);border-color:#d97706;color:var(--amber)}
+.tl-friction.blue{background:rgba(29,78,216,.06);border-color:var(--blue);color:var(--blue)}
+
+/* REALITY TABLE — what staff actually does vs what they should do */
+.reality-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:2rem}
+.rg-head{padding:11px 16px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.rg-head.left{background:var(--light);color:var(--muted);border-right:1px solid var(--border)}
+.rg-head.right{background:var(--dark);color:rgba(255,255,255,.7)}
+.rg-row{display:contents}
+.rg-cell{padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.6;border-bottom:1px solid var(--border)}
+.rg-cell.left{border-right:1px solid var(--border);background:var(--white)}
+.rg-cell.right{background:#fafff8;color:var(--text)}
+.rg-row:last-child .rg-cell{border-bottom:none}
+
+/* FRICTION CARDS */
+.friction-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.friction-card{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.fc-top{padding:14px 16px;border-bottom:1px solid var(--border)}
+.fc-top.r{border-left:3px solid var(--red)}
+.fc-top.a{border-left:3px solid #d97706}
+.fc-top.b{border-left:3px solid var(--blue)}
+.fc-top.g{border-left:3px solid var(--green)}
+.fc-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+.fc-label.r{color:var(--red)}
+.fc-label.a{color:var(--amber)}
+.fc-label.b{color:var(--blue)}
+.fc-label.g{color:var(--green)}
+.fc-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--dark)}
+.fc-body{padding:13px 16px}
+.fc-text{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px}
+.fc-stat{font-size:13px;font-weight:600;color:var(--dark);background:var(--light);border-radius:5px;padding:7px 10px;border-left:2px solid var(--border)}
+
+/* WHAT NOBODY SAYS section */
+.truth-block{background:var(--light);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+.truth-q{font-size:14px;font-weight:600;color:var(--dark);margin-bottom:.5rem}
+.truth-a{font-size:13px;color:var(--muted);line-height:1.75}
+
+/* CLOSING */
+.closing-box{background:var(--dark);border-radius:10px;padding:2rem;margin-top:1rem}
+.closing-eyebrow{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(184,134,11,.8);margin-bottom:.75rem}
+.closing-h{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--white);margin-bottom:.75rem;line-height:1.2}
+.closing-body{font-size:13px;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:1.25rem}
+.closing-link{font-size:13px;color:var(--gold-light);text-decoration:none;font-weight:500}
+
+/* EXEC BOX */
+.exec-box{background:rgba(192,57,43,.04);border:1px solid rgba(192,57,43,.15);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:1.25rem 1.5rem;margin-bottom:2.5rem}
+.exec-label{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:.6rem}
+.exec-body{font-size:14px;color:var(--text);line-height:1.8}
+.exec-body strong{font-weight:600;color:var(--dark)}
+
+.footer{background:var(--dark);padding:1.25rem 3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:3rem}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold-light)}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-link{font-size:11px;color:rgba(255,255,255,.4);text-decoration:none}
+.footer-link:hover{color:var(--gold-light)}
+.footer-src{font-size:10px;color:rgba(255,255,255,.25);max-width:380px;line-height:1.5;text-align:right}
+
+@media(max-width:700px){
+  .role-grid,.snapshot-grid,.friction-grid,.reality-grid{grid-template-columns:1fr}
+  .h1{font-size:36px}
+  .page{padding:2rem 1.25rem 4rem}
+  .nav,.header-strip{padding:0 1.25rem}
+  .header-strip{padding:8px 1.25rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('intro')">LB JurisFlow Advisory</button>
+  <button class="tab-btn" onclick="switchTab('breakdown')">Workflow Reality Breakdown</button>
+</div>
+
+<!-- TAB 1: INTRO BRAND SCREEN -->
+<div class="tab-panel active" id="tab-intro">
+  <div class="intro-screen">
+    <div class="intro-overline">Private Presentation · May 2026</div>
+    <div class="intro-logo">LB <span>JurisFlow</span></div>
+    <div class="intro-division">Advisory</div>
+    <div class="intro-divider"></div>
+    <div class="intro-title">What Actually Happens Inside a Plaintiff Firm — And Why It Matters</div>
+    <div class="intro-sub">A workflow reality breakdown for PI and medical malpractice managing partners. Not a pitch. An honest look at where the friction lives — and what it costs.</div>
+    <div class="intro-pills">
+      <span class="intro-pill">Personal Injury</span>
+      <span class="intro-pill">Medical Malpractice</span>
+      <span class="intro-pill">Catastrophic Injury</span>
+      <span class="intro-pill">TBI · Wrongful Death</span>
+      <span class="intro-pill">Litigation Operations</span>
+    </div>
+    <div class="intro-cta">Umar Iqbal · Founder, LB JurisFlow Advisory</div>
+    <div class="intro-footer">
+      <a class="intro-footer-link" href="https://lbjurisflow.com">lbjurisflow.com</a>
+      <a class="intro-footer-link" href="mailto:auditbyumar@lbjurisflow.com">auditbyumar@lbjurisflow.com</a>
+      <a class="intro-footer-link" href="https://cal.com/umar-iqbal-vrn0dv/30min">Book a diagnostic call</a>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: FULL WORKFLOW BREAKDOWN -->
+<div class="tab-panel" id="tab-breakdown">
+
+<div class="header-strip">
+  <span>INTERNAL WORKFLOW REALITY — U.S. PLAINTIFF INJURY & MEDICAL MALPRACTICE FIRMS</span>
+  <span class="hs-r">LB JurisFlow Advisory · May 2026</span>
+</div>
+
+<nav class="nav">
+  <div class="nav-brand">LB <span>JurisFlow</span> Advisory</div>
+  <div class="nav-tag">What actually happens inside a PI firm — and why</div>
+  <div class="nav-contact"><a href="https://lbjurisflow.com">lbjurisflow.com</a> · <a href="mailto:auditbyumar@lbjurisflow.com">auditbyumar@lbjurisflow.com</a></div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Operational Reality · PI & MedMal Practices</div>
+    <h1 class="h1">What Actually Happens<br><em>Inside a Plaintiff Firm</em></h1>
+    <div class="gold-line"></div>
+    <p class="lead">Not what the vendor deck says. Not what the managing partner thinks happens. What your paralegals, intake coordinator, and attorneys are actually doing — every day — and where the friction silently compounds.</p>
+    <div class="hero-pills">
+      <span class="pill gold">Personal Injury</span>
+      <span class="pill gold">Medical Malpractice</span>
+      <span class="pill gold">Catastrophic Injury</span>
+      <span class="pill gold">TBI · Wrongful Death</span>
+      <span class="pill">Anonymized — Composite of Real Firms</span>
+    </div>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="context-box">
+    <div class="context-label">What this is</div>
+    <div class="context-body">This is a composite walkthrough of a mid-size plaintiff injury firm — built from conversations with managing partners, paralegals, intake coordinators, and litigation managers across multiple practices. The names are anonymized. The workflows are real. The friction points described here appear, in some form, in nearly every firm I speak with — regardless of size.</div>
+  </div>
+
+  <!-- FIRM SNAPSHOT -->
+  <div class="sec">
+    <div class="sec-label">The firm — what we are looking at</div>
+    <div class="snapshot-grid">
+      <div class="snap-card">
+        <div class="snap-val">3</div>
+        <div class="snap-label">Attorneys — 1 senior partner, 2 associates</div>
+      </div>
+      <div class="snap-card">
+        <div class="snap-val">6</div>
+        <div class="snap-label">Paralegals — split across intake, records, and litigation support</div>
+      </div>
+      <div class="snap-card">
+        <div class="snap-val">40</div>
+        <div class="snap-label">Active cases — mix of PI, med mal, catastrophic injury</div>
+      </div>
+      <div class="snap-card">
+        <div class="snap-val">$8M</div>
+        <div class="snap-label">Annual settlements — operating well, but running lean</div>
+      </div>
+    </div>
+    <div class="exec-box">
+      <div class="exec-label">The managing partner's view from the top</div>
+      <div class="exec-body">From where the managing partner sits, the firm is performing. Cases are moving. The team is busy. Revenue is coming in. What they <strong>cannot see</strong> is what is happening at the task level — where the hours go, where the delays compound, and where the firm's capacity quietly erodes case by case.</div>
+    </div>
+  </div>
+
+  <!-- WHO IS IN THIS FIRM -->
+  <div class="sec">
+    <div class="sec-label">Who is actually running this operation day to day</div>
+    <div class="role-grid">
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar atty">JR</div>
+          <div>
+            <div class="role-name">James R. — Senior Partner</div>
+            <div class="role-title">15 years PI · handles catastrophic cases</div>
+          </div>
+        </div>
+        <div class="role-day">Spends the first 90 minutes of every morning triaging emails before he can touch a case file. Attends depositions two or three days a week. Relies entirely on paralegals to have organized records before he can build case strategy. When records are late, strategy is late.</div>
+        <span class="role-tag tag-blue">Billable capacity constrained by admin overhead</span>
+      </div>
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar para">ML</div>
+          <div>
+            <div class="role-name">Maria L. — Senior Paralegal</div>
+            <div class="role-title">Med mal & catastrophic PI · 8 years at firm</div>
+          </div>
+        </div>
+        <div class="role-day">Manages medical record requests across 12–15 active cases simultaneously. Spends 30–40 hours per complex med mal case just organizing the file — requesting from multiple providers, following up on missing records, building the chronology manually from thousands of pages. She is the firm's institutional memory. She is also completely overextended.</div>
+        <span class="role-tag tag-amber">The firm's most critical — and most overloaded — person</span>
+      </div>
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar intake">KC</div>
+          <div>
+            <div class="role-name">Karen C. — Intake Coordinator</div>
+            <div class="role-title">First contact · qualification · CRM entry</div>
+          </div>
+        </div>
+        <div class="role-day">Handles all inbound calls, web forms, and referrals. Works 9–5. When a call comes in after hours, it goes to voicemail. When she is on a call and another one comes in, it goes to hold or voicemail. She manually enters every lead into the CRM — a process that takes 8–12 minutes per lead and is prone to incomplete entries when volume spikes.</div>
+        <span class="role-tag tag-red">Single point of failure for all firm lead capture</span>
+      </div>
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar para">DT</div>
+          <div>
+            <div class="role-name">David T. — Litigation Paralegal</div>
+            <div class="role-title">Discovery · demand letters · client updates</div>
+          </div>
+        </div>
+        <div class="role-day">Responsible for drafting demand letters, managing discovery timelines, and client communication updates. Spends significant time answering "what is the status of my case" calls — each one pulling him away from file work. Has started using AI tools to speed up drafting but uses whatever is fastest and available, including public tools.</div>
+        <span class="role-tag tag-red">Unauthorized AI use — privilege exposure accumulating</span>
+      </div>
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar atty">SB</div>
+          <div>
+            <div class="role-name">Sarah B. — Associate Attorney</div>
+            <div class="role-title">2 years at firm · PI and TBI cases</div>
+          </div>
+        </div>
+        <div class="role-day">Handles a growing caseload independently. Spends time on tasks that in a well-resourced firm would go to paralegals — not because the paralegals are unavailable, but because the queue is always backed up. Feels like she cannot move cases forward at the pace she is capable of because she is waiting on organized files that are still being built manually.</div>
+        <span class="role-tag tag-amber">Attorney capacity throttled by paralegal backlog</span>
+      </div>
+
+      <div class="role-card">
+        <div class="role-top">
+          <div class="role-avatar mgr">RP</div>
+          <div>
+            <div class="role-name">Robert P. — Managing Partner</div>
+            <div class="role-title">Runs the firm · origination · strategy</div>
+          </div>
+        </div>
+        <div class="role-day">Aware that operations feel strained but attributes it to volume — "we just need to hire." Has looked at two AI tools in the past year. One did not connect to the CRM. One required a data-sharing agreement he was not comfortable signing. Both went unused. He is not against AI. He is against tools that create more problems than they solve.</div>
+        <span class="role-tag tag-blue">Ready to move — waiting for something that actually fits</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DAY IN THE LIFE TIMELINE -->
+  <div class="sec">
+    <div class="sec-label">A Tuesday inside this firm — hour by hour</div>
+
+    <div class="timeline">
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">8:02 AM</div>
+          <div class="tl-dot red"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Intake Coordinator — Karen</div>
+          <div class="tl-action">Arrives. Checks voicemail. 4 messages from overnight.</div>
+          <div class="tl-detail">Two are existing clients wanting case updates. One is a wrong number. One is a prospective client — a family calling about a serious trucking accident that happened Sunday night. They called at 11:47 PM. The message sounds distressed. They mention they also left a message somewhere else.</div>
+          <div class="tl-friction">That family called two firms Sunday night. The other firm had a live answering service. They signed a retainer Monday morning. This voicemail is for a case that no longer exists.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">8:45 AM</div>
+          <div class="tl-dot amber"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Senior Paralegal — Maria</div>
+          <div class="tl-action">Picks up where she left off on a med mal file. Provider 4 of 9 still has not sent records.</div>
+          <div class="tl-detail">This is week six of requesting records from a neurologist's office. She has sent three written requests and made four follow-up calls. The provider's records department is backlogged. She cannot build the chronology without this provider's notes because they cover the critical treatment window. The attorney cannot finalize case strategy until the chronology is complete.</div>
+          <div class="tl-friction amber">Case strategy on a potential $2.1M med mal matter is stalled at week six because one provider's records department is slow. Nobody is to blame. The system has no solution for this.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">9:20 AM</div>
+          <div class="tl-dot blue"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Litigation Paralegal — David</div>
+          <div class="tl-action">Drafting a demand letter. Opens ChatGPT to help structure the narrative section.</div>
+          <div class="tl-detail">He pastes in the treatment summary, the liability facts, and the client's injury description. ChatGPT returns a clean draft in 40 seconds. He edits it and it is good. This has become his standard workflow for demand letters — it saves him two hours per letter. Nobody has told him not to. Nobody has told him the client's medical details are now on an external server.</div>
+          <div class="tl-friction blue">The firm did not authorize this. The firm cannot audit it. The firm does not know it is happening. If this case ever goes sideways and opposing counsel learns of it — privilege waiver is the conversation.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">10:15 AM</div>
+          <div class="tl-dot gray"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Managing Partner — Robert</div>
+          <div class="tl-action">Weekly case review with James. Goes long — 90 minutes instead of 45.</div>
+          <div class="tl-detail">Three cases are behind schedule. Two are waiting on medical records. One has a discovery deadline approaching and the file is not organized enough to brief outside counsel efficiently. Robert asks why the records are taking so long. James says the paralegal is doing everything she can. Robert says they may need to hire another paralegal. This is the third month in a row they have had this conversation.</div>
+          <div class="tl-friction amber">The decision being considered is adding headcount to a workflow problem. Another paralegal will face the same manual bottlenecks within 60 days of starting.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">11:40 AM</div>
+          <div class="tl-dot red"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Intake Coordinator — Karen</div>
+          <div class="tl-action">Inbound call — potential client, rear-end collision, possible TBI. Karen is already on a call.</div>
+          <div class="tl-detail">The new call goes to hold for four minutes. The caller hangs up. Karen calls back two minutes later. The caller says they already spoke to another firm while they were on hold and will be calling back if that does not work out. They do not call back.</div>
+          <div class="tl-friction">Four minutes of hold time. One caller. Potentially a high-value TBI case — the practice area the firm is specifically trying to grow — gone because one person cannot be on two calls simultaneously.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">1:30 PM</div>
+          <div class="tl-dot amber"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Associate Attorney — Sarah</div>
+          <div class="tl-action">Needs organized file for a deposition prep session at 3 PM. File is not ready.</div>
+          <div class="tl-detail">Maria is still working through a different file and will not have Sarah's case organized until tomorrow. Sarah spends 90 minutes doing manual record review herself — pulling the relevant pages, organizing them by date, flagging the treatment gaps she needs to cover in the deposition. This is not her job. She is a licensed attorney billing at a rate that makes this one of the most expensive ways possible to organize a medical file.</div>
+          <div class="tl-friction amber">Attorney time consumed doing paralegal-level work because the paralegal queue is backed up. The firm's highest cost resource is doing its lowest-value task.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">3:15 PM</div>
+          <div class="tl-dot red"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Litigation Paralegal — David</div>
+          <div class="tl-action">Client calls for a case update. Fourth call this month from this client.</div>
+          <div class="tl-detail">David spends 22 minutes on the call explaining where the case is, what the next steps are, and when they can expect to hear back. The client is not unreasonable — they are anxious and underinformed because nobody has proactively updated them in six weeks. Every minute David is on this call is a minute not spent on the demand letter he is drafting for a different case with a filing deadline next week.</div>
+          <div class="tl-friction">Client anxiety calls are not a client problem. They are a communication infrastructure problem. The firm is generating these calls by not proactively sending milestone updates. Each one costs 15–25 minutes of paralegal time that should be on file work.</div>
+        </div>
+      </div>
+
+      <div class="tl-node">
+        <div class="tl-left">
+          <div class="tl-time">5:00 PM</div>
+          <div class="tl-dot gray"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-who">Intake Coordinator — Karen</div>
+          <div class="tl-action">Leaves for the day. Phones go to voicemail until 9 AM tomorrow.</div>
+          <div class="tl-detail">Between 5 PM and 9 AM, any inbound call — referral, prospective client, emergency situation — goes to a voicemail that will be checked in 16 hours. This is 16 hours during which any caller who does not feel like waiting will call the next firm on their list. The firm spent real money on Google ads, referral relationships, and brand building to generate those calls.</div>
+          <div class="tl-friction">The front door of this firm closes at 5 PM every day. The marketing budget runs 24 hours a day.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WHAT NOBODY SAYS OUT LOUD -->
+  <div class="sec">
+    <div class="sec-label">What nobody in this firm is saying out loud — but everyone is thinking</div>
+
+    <div class="truth-block">
+      <div class="truth-q">"We just need to hire more people."</div>
+      <div class="truth-a">The managing partner's instinct when caseload pressure builds. The problem is not headcount — it is that the existing workflow consumes 30–40 hours of paralegal time on tasks that do not require human judgment. Adding a paralegal to the same workflow adds cost, not capacity. The bottleneck moves, it does not shrink.</div>
+    </div>
+
+    <div class="truth-block">
+      <div class="truth-q">"We looked at AI tools. They didn't work for us."</div>
+      <div class="truth-a">What actually happened: they looked at tools that required their client data to leave the firm's walls, or tools that did not connect to their existing case management system, or tools that required a 6-week onboarding process during which active cases still needed to move. The tools failed the workflow — but the conclusion became "AI doesn't work here."</div>
+    </div>
+
+    <div class="truth-block">
+      <div class="truth-q">"Our paralegals are doing everything they can."</div>
+      <div class="truth-a">True. And irrelevant. The paralegals are not the problem. The workflow they are operating inside is the problem. Maria is spending 38 hours per case on medical record organization not because she is slow — because that is how long it takes when you do it manually. The question is not whether she is working hard. The question is whether that 38 hours needs to be human hours.</div>
+    </div>
+
+    <div class="truth-block">
+      <div class="truth-q">"We can't let client data go through AI tools — it's a privilege issue."</div>
+      <div class="truth-a">The managing partner is right about the risk. The conclusion he drew — avoid AI entirely — is where it gets complicated. Because right now, David is using ChatGPT with client files on his own because nobody gave him a secure alternative and the work still has to get done. The choice is not between "AI" and "no AI." It is between controlled AI and uncontrolled AI.</div>
+    </div>
+  </div>
+
+  <!-- THE ACTUAL NUMBERS -->
+  <div class="sec">
+    <div class="sec-label">What this costs — in hours and in cases, annually</div>
+    <div class="friction-grid">
+
+      <div class="friction-card">
+        <div class="fc-top r">
+          <div class="fc-label r">After-hours lead loss</div>
+          <div class="fc-title">The front door closes at 5 PM</div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-text">This firm misses an estimated 4–6 qualified leads per month from after-hours voicemail alone. At a 33% conversion rate on qualified PI leads and average attorney fees of $180K per case — that is a conservative $288K–$432K in annual revenue that the marketing budget built and the intake system lost.</div>
+          <div class="fc-stat">Est. annual case loss from after-hours gaps: 12–18 cases · $288K–$432K in fees</div>
+        </div>
+      </div>
+
+      <div class="friction-card">
+        <div class="fc-top a">
+          <div class="fc-label a">Medical record bottleneck</div>
+          <div class="fc-title">38 hours per case. By hand.</div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-text">Across 40 active cases, with med mal and catastrophic PI files averaging 38 hours of manual record organization per case — this firm consumes approximately 1,520 paralegal hours per year on a single task. At a fully-loaded paralegal cost of $35/hour, that is $53,200 in labor on record organization alone. The real cost is the case strategy delay that compounds from it.</div>
+          <div class="fc-stat">1,520 paralegal hours annually on record organization · Cases delayed 4–8 weeks each</div>
+        </div>
+      </div>
+
+      <div class="friction-card">
+        <div class="fc-top b">
+          <div class="fc-label b">Unauthorized AI use</div>
+          <div class="fc-title">The privilege exposure nobody is tracking</div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-text">The ABA's 2024 survey found that in firms without a formal AI policy, over 60% of paralegals use public AI tools on client work. In this firm, the paralegal doing it is not reckless — he is trying to do his job well with the fastest tools available. The firm has no visibility into it. No audit trail. No way to know what has already left the building.</div>
+          <div class="fc-stat">Average privilege waiver incident cost: $400K–$1.2M per ABA Formal Opinion 512 (2023)</div>
+        </div>
+      </div>
+
+      <div class="friction-card">
+        <div class="fc-top g">
+          <div class="fc-label g">Attorney capacity</div>
+          <div class="fc-title">The firm's most expensive resource doing its cheapest work</div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-text">When the paralegal queue backs up — which it does, consistently — attorney time fills the gap. Sarah spending 90 minutes organizing a file before a deposition is not exceptional. It is a recurring pattern. At a conservative $300/hour billing rate, that 90 minutes is $450 in attorney capacity consumed on a task that should cost $52 in paralegal time.</div>
+          <div class="fc-stat">Attorney fills paralegal backlog: est. 6–10 hrs/week · $93K–$156K in misallocated capacity annually</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WHAT CHANGES -->
+  <div class="sec">
+    <div class="sec-label">What actually changes when the workflow is fixed — not the headcount</div>
+    <div class="reality-grid">
+      <div class="rg-head left">The workflow today</div>
+      <div class="rg-head right">What a fixed workflow looks like</div>
+
+      <div class="rg-row">
+        <div class="rg-cell left">Call comes in at 11 PM. Goes to voicemail. Checked at 8 AM. Family has already signed with another firm.</div>
+        <div class="rg-cell right">Call is answered, lead qualified, and details pushed to CRM automatically. Attorney has a brief on their phone before they wake up.</div>
+      </div>
+      <div class="rg-row">
+        <div class="rg-cell left">Maria spends 38 hours manually building a chronology from a 3,000-page medical file. Case strategy waits 6 weeks.</div>
+        <div class="rg-cell right">File is indexed, chronologized, and liability-flagged in under 2 hours. Maria reviews and validates instead of building from scratch.</div>
+      </div>
+      <div class="rg-row">
+        <div class="rg-cell left">David uses ChatGPT with client files because it is the fastest tool he has. Nobody knows. Nobody can audit it.</div>
+        <div class="rg-cell right">David uses an AI that runs inside the firm's walls. Same speed. Full audit trail. Zero privilege exposure.</div>
+      </div>
+      <div class="rg-row">
+        <div class="rg-cell left">Client calls for update. David spends 22 minutes on the call. Demand letter deadline slips.</div>
+        <div class="rg-cell right">Client receives automated milestone update when records arrive, when demand is sent, when settlement is reached. Zero paralegal time consumed.</div>
+      </div>
+      <div class="rg-row">
+        <div class="rg-cell left">Sarah organizes a file herself because the paralegal queue is backed up. 90 minutes of attorney time on a $52 task.</div>
+        <div class="rg-cell right">Files are organized before attorneys need them. Sarah walks into deposition prep with a complete, indexed, searchable record.</div>
+      </div>
+      <div class="rg-row">
+        <div class="rg-cell left">Robert decides to hire another paralegal. New hire faces the same manual bottlenecks within 60 days.</div>
+        <div class="rg-cell right">Existing paralegal capacity handles current volume. Hiring happens when the firm grows — not to compensate for inefficient workflow.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOSING -->
+  <div class="closing-box">
+    <div class="closing-eyebrow">LB JurisFlow Advisory</div>
+    <div class="closing-h">The firms that pull ahead in 2026<br>will not outspend their competitors.<br>They will outoperate them.</div>
+    <div class="closing-body">If this walkthrough felt familiar — if you recognized Maria, or David, or the conversation Robert and James keep having — I would like to talk. Not to pitch a product. To map your specific operation and tell you honestly where the leverage is.<br><br>The diagnostic call is 30 minutes. No commitment. If the numbers do not justify the move, I will tell you that too.</div>
+    <a class="closing-link" href="https://cal.com/umar-iqbal-vrn0dv/30min">Book a 30-minute diagnostic → cal.com/umar-iqbal-vrn0dv/30min</a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-brand">LB JurisFlow Advisory</div>
+  <div class="footer-links">
+    <a class="footer-link" href="mailto:auditbyumar@lbjurisflow.com">auditbyumar@lbjurisflow.com</a>
+    <a class="footer-link" href="https://lbjurisflow.com">lbjurisflow.com</a>
+    <a class="footer-link" href="https://cal.com/umar-iqbal-vrn0dv/30min">Book a diagnostic call</a>
+  </div>
+  <div class="footer-src">Sources: ABA Legal Technology Survey 2024 · Clio Legal Trends 2023 · Thomson Reuters Law Firm Financial Index 2024 · ABA Formal Opinion 512 (2023) · Legal Intake Professionals Association · Composite of anonymized firm conversations</div>
+</footer>
+
+</div><!-- end tab-breakdown -->
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(function(btn, i) {
+    btn.classList.toggle('active', (i === 0 && name === 'intro') || (i === 1 && name === 'breakdown'));
+  });
+  document.getElementById('tab-intro').classList.toggle('active', name === 'intro');
+  document.getElementById('tab-breakdown').classList.toggle('active', name === 'breakdown');
+}
+</script>
+</body>
+</html>
